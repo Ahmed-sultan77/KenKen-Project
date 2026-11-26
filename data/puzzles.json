@@ -1,0 +1,257 @@
+{
+  "puzzles": [
+    {
+      "id": "kenken_4x4_easy",
+      "name": "4x4 - Easy",
+      "size": 4,
+      "cages": [
+        {
+          "target": 7,
+          "operation": "+",
+          "cells": [[0, 0], [0, 1], [0, 2]]
+        },
+        {
+          "target": 7,
+          "operation": "+",
+          "cells": [[0, 3], [1, 2], [1, 3]]
+        },
+        {
+          "target": 4,
+          "operation": "+",
+          "cells": [[1, 0]]
+        },
+        {
+          "target": 3,
+          "operation": "+",
+          "cells": [[1, 1], [2, 1]]
+        },
+        {
+          "target": 3,
+          "operation": "+",
+          "cells": [[2, 0]]
+        },
+        {
+          "target": 2,
+          "operation": "+",
+          "cells": [[2, 2]]
+        },
+        {
+          "target": 10,
+          "operation": "+",
+          "cells": [[2, 3], [3, 2], [3, 3]]
+        },
+        {
+          "target": 2,
+          "operation": "-",
+          "cells": [[3, 0], [3, 1]]
+        }
+      ]
+    },
+    {
+      "id": "kenken_4x4_medium",
+      "name": "4x4 - Medium",
+      "size": 4,
+      "cages": [
+        {
+          "target": 1,
+          "operation": "-",
+          "cells": [[0, 0], [0, 1]]
+        },
+        {
+          "target": 5,
+          "operation": "+",
+          "cells": [[0, 2], [0, 3], [1, 3]]
+        },
+        {
+          "target": 6,
+          "operation": "*",
+          "cells": [[1, 0], [2, 0], [3, 0]]
+        },
+        {
+          "target": 6,
+          "operation": "+",
+          "cells": [[1, 1], [2, 1]]
+        },
+        {
+          "target": 3,
+          "operation": "+",
+          "cells": [[1, 2]]
+        },
+        {
+          "target": 4,
+          "operation": "/",
+          "cells": [[2, 2], [2, 3]]
+        },
+        {
+          "target": 12,
+          "operation": "*",
+          "cells": [[3, 1], [3, 2], [3, 3]]
+        }
+      ]
+    },
+    {
+      "id": "kenken_6x6_project_example",
+      "name": "6x6 - Medium (Project Example)",
+      "size": 6,
+      "cages": [
+        {
+          "target": 11,
+          "operation": "+",
+          "cells": [[0, 0], [1, 0]]
+        },
+        {
+          "target": 2,
+          "operation": "/",
+          "cells": [[0, 1], [0, 2]]
+        },
+        {
+          "target": 20,
+          "operation": "*",
+          "cells": [[0, 3], [1, 3]]
+        },
+        {
+          "target": 6,
+          "operation": "*",
+          "cells": [[0, 4], [0, 5], [1, 5], [2, 5]]
+        },
+        {
+          "target": 3,
+          "operation": "-",
+          "cells": [[1, 1], [1, 2]]
+        },
+        {
+          "target": 3,
+          "operation": "/",
+          "cells": [[1, 4], [2, 4]]
+        },
+        {
+          "target": 240,
+          "operation": "*",
+          "cells": [[2, 0], [2, 1], [3, 0], [3, 1]]
+        },
+        {
+          "target": 6,
+          "operation": "*",
+          "cells": [[2, 2], [2, 3]]
+        },
+        {
+          "target": 6,
+          "operation": "*",
+          "cells": [[3, 2], [4, 2]]
+        },
+        {
+          "target": 7,
+          "operation": "+",
+          "cells": [[3, 3], [4, 3], [4, 4]]
+        },
+        {
+          "target": 30,
+          "operation": "*",
+          "cells": [[3, 4], [3, 5]]
+        },
+        {
+          "target": 6,
+          "operation": "*",
+          "cells": [[4, 0], [4, 1]]
+        },
+        {
+          "target": 9,
+          "operation": "+",
+          "cells": [[4, 5], [5, 5]]
+        },
+        {
+          "target": 8,
+          "operation": "+",
+          "cells": [[5, 0], [5, 1], [5, 2]]
+        },
+        {
+          "target": 2,
+          "operation": "/",
+          "cells": [[5, 3], [5, 4]]
+        }
+      ]
+    },
+    {
+      "id": "kenken_6x6_hard",
+      "name": "6x6 - Hard",
+      "size": 6,
+      "cages": [
+        {
+          "target": 20,
+          "operation": "*",
+          "cells": [[0, 0], [0, 1], [0, 2]]
+        },
+        {
+          "target": 36,
+          "operation": "*",
+          "cells": [[0, 3], [0, 4], [0, 5]]
+        },
+        {
+          "target": 13,
+          "operation": "+",
+          "cells": [[1, 0], [2, 0], [3, 0], [4, 0]]
+        },
+        {
+          "target": 2,
+          "operation": "-",
+          "cells": [[1, 1], [1, 2]]
+        },
+        {
+          "target": 5,
+          "operation": "-",
+          "cells": [[1, 3], [2, 3]]
+        },
+        {
+          "target": 5,
+          "operation": "+",
+          "cells": [[1, 4], [2, 4]]
+        },
+        {
+          "target": 9,
+          "operation": "+",
+          "cells": [[1, 5], [2, 5]]
+        },
+        {
+          "target": 5,
+          "operation": "+",
+          "cells": [[2, 1], [3, 1]]
+        },
+        {
+          "target": 8,
+          "operation": "+",
+          "cells": [[2, 2], [3, 2]]
+        },
+        {
+          "target": 20,
+          "operation": "*",
+          "cells": [[3, 3], [3, 4]]
+        },
+        {
+          "target": 1,
+          "operation": "-",
+          "cells": [[3, 5], [4, 5]]
+        },
+        {
+          "target": 90,
+          "operation": "*",
+          "cells": [[4, 1], [4, 2], [4, 3], [4, 4]]
+        },
+        {
+          "target": 12,
+          "operation": "*",
+          "cells": [[5, 0], [5, 1]]
+        },
+        {
+          "target": 10,
+          "operation": "*",
+          "cells": [[5, 2], [5, 3]]
+        },
+        {
+          "target": 6,
+          "operation": "/",
+          "cells": [[5, 4], [5, 5]]
+        }
+      ]
+    }
+  ]
+}
