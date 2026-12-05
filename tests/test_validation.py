@@ -2,19 +2,17 @@ import json
 import os
 import sys
 import unittest
+from pathlib import Path
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT_STR = str(PROJECT_ROOT)
+if PROJECT_ROOT_STR not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT_STR)
 
 from models import Cage, Puzzle
-from validation import (
-    cage_is_satisfied,
-    validate_puzzle,
-    validate_solution,
-)
+from validation import cage_is_satisfied, validate_puzzle, validate_solution
 
-PUZZLES_PATH = os.path.join(PROJECT_ROOT, "data", "puzzles.json")
+PUZZLES_PATH = PROJECT_ROOT / "data" / "puzzles.json"
 
 
 REFERENCE_SOLUTIONS = {
@@ -49,21 +47,22 @@ REFERENCE_SOLUTIONS = {
 }
 
 
-def load_test_puzzles():
-    with open(PUZZLES_PATH, encoding="utf-8") as file:
+def load_puzzles_from_json():
+    """Load the project's ready puzzles and convert them to model objects."""
+    with PUZZLES_PATH.open("r", encoding="utf-8") as file:
         data = json.load(file)
 
     puzzles = {}
-    for item in data["puzzles"]:
+    for puzzle_data in data["puzzles"]:
         cages = [
             Cage(
-                target=cage["target"],
-                operation=cage["operation"],
-                cells=[tuple(cell) for cell in cage["cells"]],
+                target=cage_data["target"],
+                operation=cage_data["operation"],
+                cells=[tuple(cell) for cell in cage_data["cells"]],
             )
-            for cage in item["cages"]
+            for cage_data in puzzle_data["cages"]
         ]
-        puzzles[item["id"]] = Puzzle(size=item["size"], cages=cages)
+        puzzles[puzzle_data["id"]] = Puzzle(size=puzzle_data["size"], cages=cages)
     return puzzles
 
 
@@ -98,18 +97,35 @@ def make_two_by_two_puzzle(operation, target):
     )
 
 
-def make_single_cell_puzzle():
+def make_valid_2x2_puzzle():
+    """Return a valid 2x2 puzzle with one two-cell cage and two single cells."""
     return Puzzle(
         size=2,
         cages=[
-            Cage(1, "+", [(0, 0)]),
-            Cage(3, "+", [(0, 1), (1, 1)]),
-            Cage(2, "+", [(1, 0)]),
+            Cage(3, "+", [(0, 0), (0, 1)]),
+            Cage(1, "+", [(1, 0)]),
+            Cage(2, "+", [(1, 1)]),
+        ],
+    )
+
+
+def make_single_cell_puzzle(target=1):
+    """Return a 2x2 puzzle made entirely of single-cell cages."""
+    return Puzzle(
+        size=2,
+        cages=[
+            Cage(target, "+", [(0, 0)]),
+            Cage(target, "+", [(0, 1)]),
+            Cage(target, "+", [(1, 0)]),
+            Cage(target, "+", [(1, 1)]),
         ],
     )
 
 
 class ValidationTestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ready_puzzles = load_puzzles_from_json()
 
     def assertPuzzleValid(self, puzzle):
         is_valid, message = validate_puzzle(puzzle)
@@ -143,14 +159,16 @@ class TestValidatePuzzleAccepts(ValidationTestCase):
     def test_accepts_simple_valid_puzzle(self):
         self.assertPuzzleValid(make_valid_puzzle())
 
+    def test_accepts_valid_2x2_puzzle(self):
+        self.assertPuzzleValid(make_valid_2x2_puzzle())
+
     def test_accepts_all_four_puzzles_from_json(self):
-        puzzles = load_test_puzzles()
         self.assertEqual(
-            sorted(puzzles),
+            sorted(self.ready_puzzles),
             sorted(REFERENCE_SOLUTIONS),
             "puzzles.json must contain exactly the four agreed puzzles.",
         )
-        for puzzle_id, puzzle in puzzles.items():
+        for puzzle_id, puzzle in self.ready_puzzles.items():
             with self.subTest(puzzle=puzzle_id):
                 self.assertPuzzleValid(puzzle)
 
@@ -177,8 +195,28 @@ class TestValidatePuzzleAccepts(ValidationTestCase):
         self.assertIn((2, 2), positions)
         self.assertPuzzleValid(puzzle)
 
+    def test_accepts_connected_l_shaped_cage(self):
+        puzzle = Puzzle(
+            2,
+            [
+                Cage(5, "+", [(0, 0), (0, 1), (1, 0)]),
+                Cage(1, "+", [(1, 1)]),
+            ],
+        )
+        self.assertPuzzleValid(puzzle)
+
 
 class TestValidatePuzzleRejects(ValidationTestCase):
+
+    def test_rejects_diagonally_touching_but_disconnected_cages(self):
+        puzzle = Puzzle(
+            2,
+            [
+                Cage(2, "+", [(0, 0), (1, 1)]),
+                Cage(2, "+", [(0, 1), (1, 0)]),
+            ],
+        )
+        self.assertPuzzleInvalid(puzzle, "connected")
 
     def test_rejects_value_that_is_not_a_puzzle(self):
         for bad_value in (None, "puzzle", 5, {"size": 3, "cages": []}):
@@ -299,7 +337,7 @@ class TestValidatePuzzleRejects(ValidationTestCase):
 class TestValidateSolutionAccepts(ValidationTestCase):
 
     def check_reference_solution(self, puzzle_id):
-        puzzle = load_test_puzzles()[puzzle_id]
+        puzzle = self.ready_puzzles[puzzle_id]
         grid = [row[:] for row in REFERENCE_SOLUTIONS[puzzle_id]]
         self.assertSolutionValid(puzzle, grid)
 
@@ -319,7 +357,22 @@ class TestValidateSolutionAccepts(ValidationTestCase):
         self.assertSolutionValid(make_valid_puzzle(), make_valid_grid())
 
     def test_accepts_solution_with_satisfied_single_cell_cages(self):
-        self.assertSolutionValid(make_single_cell_puzzle(), [[1, 2], [2, 1]])
+        puzzle = Puzzle(
+            size=2,
+            cages=[
+                Cage(1, "+", [(0, 0)]),
+                Cage(2, "+", [(0, 1)]),
+                Cage(2, "+", [(1, 0)]),
+                Cage(1, "+", [(1, 1)]),
+            ],
+        )
+
+        grid = [
+            [1, 2],
+            [2, 1],
+        ]
+
+        self.assertSolutionValid(puzzle, grid)
 
 
 class TestValidateSolutionRejects(ValidationTestCase):
@@ -412,7 +465,7 @@ class TestValidateSolutionRejects(ValidationTestCase):
 
     def test_rejects_wrong_value_in_single_cell_cage(self):
         grid = [[2, 1], [1, 2]]
-        self.assertSolutionInvalid(make_single_cell_puzzle(), grid, "cage 1")
+        self.assertSolutionInvalid(make_single_cell_puzzle(1), grid, "cage 1")
 
 
 class TestCageIsSatisfied(ValidationTestCase):
@@ -475,6 +528,14 @@ class TestCageIsSatisfied(ValidationTestCase):
         for operation in ("%", "^", "", None):
             with self.subTest(operation=operation):
                 self.assertNotSatisfied(operation, 6, [2, 3])
+
+    def test_rejects_invalid_targets_and_values(self):
+        self.assertNotSatisfied("+", True, [1])
+        self.assertNotSatisfied("+", 0, [1])
+        self.assertNotSatisfied("+", -2, [1])
+        self.assertNotSatisfied("+", 1, [True])
+        self.assertNotSatisfied("+", 1, [])
+        self.assertNotSatisfied("+", 1, None)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import math
-from typing import Any, List, Optional, Tuple
+from collections import deque
+from typing import Any, Iterable, List, Optional, Tuple
 
 from models import Cage, Puzzle
 
@@ -11,12 +12,48 @@ def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _are_cells_connected(cells: Iterable[Tuple[int, int]]) -> bool:
+    """Check whether cells are connected using up/down/left/right moves."""
+    cell_set = set(cells)
+    if not cell_set:
+        return False
+
+    start = next(iter(cell_set))
+    visited = {start}
+    queue = deque([start])
+
+    while queue:
+        row, column = queue.popleft()
+        neighbors = (
+            (row - 1, column),
+            (row + 1, column),
+            (row, column - 1),
+            (row, column + 1),
+        )
+
+        for neighbor in neighbors:
+            if neighbor in cell_set and neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+
+    return len(visited) == len(cell_set)
+
+
 def cage_is_satisfied(operation: str, target: int, values: List[int]) -> bool:
     """Check the numbers of one cage against its operation and target.
 
     Public helper: also usable by the algorithms (e.g. for fitness).
     The values must be plain ints (no None).
     """
+    if not _is_int(target) or target <= 0:
+        return False
+
+    if not isinstance(values, (list, tuple)) or not values:
+        return False
+
+    if any(not _is_int(value) for value in values):
+        return False
+
     if operation == "+":
         return sum(values) == target
     if operation == "*":
@@ -65,14 +102,14 @@ def validate_puzzle(puzzle: Puzzle) -> Tuple[bool, str]:
         if len(cage.cells) == 1:
             if cage.operation != "+":
                 return False, (
-            f"Cage {number}: a single-cell cage must use '+' operation."
+                    f"Cage {number}: a single-cell cage must use '+' operation."
                 )
 
             if cage.target > size:
                 return False, (
-            f"Cage {number}: single-cell target must not exceed grid size."
+                    f"Cage {number}: single-cell target must not exceed grid size."
                 )
-            
+
         # Usual KenKen rule: subtraction and division use two cells
         if cage.operation in ("-", "/") and len(cage.cells) != 2:
             return False, (
@@ -81,8 +118,12 @@ def validate_puzzle(puzzle: Puzzle) -> Tuple[bool, str]:
 
         cells_in_this_cage = set()
         for cell in cage.cells:
-            if (not isinstance(cell, (tuple, list)) or len(cell) != 2
-                    or not _is_int(cell[0]) or not _is_int(cell[1])):
+            if (
+                not isinstance(cell, (tuple, list))
+                or len(cell) != 2
+                or not _is_int(cell[0])
+                or not _is_int(cell[1])
+            ):
                 return False, (
                     f"Cage {number}: cell {cell} must be (row, column) with two integers."
                 )
@@ -101,6 +142,11 @@ def validate_puzzle(puzzle: Puzzle) -> Tuple[bool, str]:
 
             cells_in_this_cage.add(position)
             used_cells.add(position)
+
+        if not _are_cells_connected(cells_in_this_cage):
+            return False, (
+                f"Cage {number}: cells must be connected horizontally or vertically."
+            )
 
     # Every cell of the N x N grid must belong to a cage
     for row in range(size):
