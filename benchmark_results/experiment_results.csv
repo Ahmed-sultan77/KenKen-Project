@@ -1,0 +1,40 @@
+Experiment,Role,Setting,Algorithm,Puzzle,Seed,Valid Solution,Time (s),Generations,Final Best Fitness,Local Search Improvements
+Experiment 1: Parent Selection,Baseline,Tournament selection (size 3),Genetic,kenken_6x6_project_example,2024,no,0.2590,100,10,
+Experiment 1: Parent Selection,Baseline,Tournament selection (size 3),Genetic,kenken_6x6_project_example,2025,no,0.2558,100,9,
+Experiment 1: Parent Selection,Baseline,Tournament selection (size 3),Genetic,kenken_6x6_project_example,2026,no,0.2672,100,7,
+Experiment 1: Parent Selection,Alternative,Roulette Wheel selection,Genetic,kenken_6x6_project_example,2024,no,0.4791,100,9,
+Experiment 1: Parent Selection,Alternative,Roulette Wheel selection,Genetic,kenken_6x6_project_example,2025,no,0.4064,100,9,
+Experiment 1: Parent Selection,Alternative,Roulette Wheel selection,Genetic,kenken_6x6_project_example,2026,no,0.3788,100,10,
+Experiment 2: Crossover,Baseline,Row-wise crossover,Genetic,kenken_6x6_project_example,2024,no,0.2590,100,10,
+Experiment 2: Crossover,Baseline,Row-wise crossover,Genetic,kenken_6x6_project_example,2025,no,0.2558,100,9,
+Experiment 2: Crossover,Baseline,Row-wise crossover,Genetic,kenken_6x6_project_example,2026,no,0.2672,100,7,
+Experiment 2: Crossover,Alternative,One-point crossover on rows,Genetic,kenken_6x6_project_example,2024,no,0.2649,100,9,
+Experiment 2: Crossover,Alternative,One-point crossover on rows,Genetic,kenken_6x6_project_example,2025,no,0.2612,100,9,
+Experiment 2: Crossover,Alternative,One-point crossover on rows,Genetic,kenken_6x6_project_example,2026,no,0.2527,100,8,
+Experiment 3: Mutation,Baseline,Swap mutation,Genetic,kenken_6x6_project_example,2024,no,0.2590,100,10,
+Experiment 3: Mutation,Baseline,Swap mutation,Genetic,kenken_6x6_project_example,2025,no,0.2558,100,9,
+Experiment 3: Mutation,Baseline,Swap mutation,Genetic,kenken_6x6_project_example,2026,no,0.2672,100,7,
+Experiment 3: Mutation,Alternative,Inversion mutation (inside one row),Genetic,kenken_6x6_project_example,2024,no,0.2662,100,10,
+Experiment 3: Mutation,Alternative,Inversion mutation (inside one row),Genetic,kenken_6x6_project_example,2025,no,0.2640,100,12,
+Experiment 3: Mutation,Alternative,Inversion mutation (inside one row),Genetic,kenken_6x6_project_example,2026,no,0.2552,100,10,
+Experiment 4: Population Size,Baseline,Population size 100,Genetic,kenken_6x6_project_example,2024,no,0.2590,100,10,
+Experiment 4: Population Size,Baseline,Population size 100,Genetic,kenken_6x6_project_example,2025,no,0.2558,100,9,
+Experiment 4: Population Size,Baseline,Population size 100,Genetic,kenken_6x6_project_example,2026,no,0.2672,100,7,
+Experiment 4: Population Size,Alternative,Population size 50,Genetic,kenken_6x6_project_example,2024,no,0.1353,100,9,
+Experiment 4: Population Size,Alternative,Population size 50,Genetic,kenken_6x6_project_example,2025,no,0.1284,100,12,
+Experiment 4: Population Size,Alternative,Population size 50,Genetic,kenken_6x6_project_example,2026,no,0.1276,100,11,
+Experiment 5: Local Search (Memetic Algorithm),Baseline,"Local search ON (rate 0.2, max 5 steps)",Memetic,kenken_6x6_project_example,2024,no,4.2160,100,5,210
+Experiment 5: Local Search (Memetic Algorithm),Baseline,"Local search ON (rate 0.2, max 5 steps)",Memetic,kenken_6x6_project_example,2025,no,4.2850,100,6,223
+Experiment 5: Local Search (Memetic Algorithm),Baseline,"Local search ON (rate 0.2, max 5 steps)",Memetic,kenken_6x6_project_example,2026,no,4.1643,100,6,185
+Experiment 5: Local Search (Memetic Algorithm),Alternative,Local search OFF (no children selected),Memetic,kenken_6x6_project_example,2024,no,0.2530,100,10,0
+Experiment 5: Local Search (Memetic Algorithm),Alternative,Local search OFF (no children selected),Memetic,kenken_6x6_project_example,2025,no,0.2500,100,9,0
+Experiment 5: Local Search (Memetic Algorithm),Alternative,Local search OFF (no children selected),Memetic,kenken_6x6_project_example,2026,no,0.2559,100,7,0
+Experiment 6: Survivors Selection and Elitism,Baseline,"Generational replacement, elitism = 2",Genetic,kenken_6x6_project_example,2024,no,0.2590,100,10,
+Experiment 6: Survivors Selection and Elitism,Baseline,"Generational replacement, elitism = 2",Genetic,kenken_6x6_project_example,2025,no,0.2558,100,9,
+Experiment 6: Survivors Selection and Elitism,Baseline,"Generational replacement, elitism = 2",Genetic,kenken_6x6_project_example,2026,no,0.2672,100,7,
+Experiment 6: Survivors Selection and Elitism,Alternative,"Generational replacement, no elitism",Genetic,kenken_6x6_project_example,2024,no,0.2717,100,8,
+Experiment 6: Survivors Selection and Elitism,Alternative,"Generational replacement, no elitism",Genetic,kenken_6x6_project_example,2025,no,0.2645,100,8,
+Experiment 6: Survivors Selection and Elitism,Alternative,"Generational replacement, no elitism",Genetic,kenken_6x6_project_example,2026,no,0.2608,100,7,
+Experiment 6: Survivors Selection and Elitism,Alternative,Elitist mu + lambda selection,Genetic,kenken_6x6_project_example,2024,no,0.4582,100,9,
+Experiment 6: Survivors Selection and Elitism,Alternative,Elitist mu + lambda selection,Genetic,kenken_6x6_project_example,2025,no,0.4495,100,12,
+Experiment 6: Survivors Selection and Elitism,Alternative,Elitist mu + lambda selection,Genetic,kenken_6x6_project_example,2026,no,0.4425,100,9,
