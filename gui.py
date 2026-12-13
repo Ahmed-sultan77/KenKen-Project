@@ -16,8 +16,8 @@ from validation import validate_puzzle
 
 # Settings (change the delays here if the animation feels too fast or too slow)
 
-BACKTRACKING_DELAY_MS = 15
-EVOLUTION_REFRESH_MS = 30
+BACKTRACKING_DELAY_MS = 40
+EVOLUTION_REFRESH_MS = 50 
 
 TIMER_REFRESH_MS = 100
 IDLE_POLL_MS = 10
@@ -785,33 +785,26 @@ class KenKenApp:
         self._handle_end_message(kind, payload)
         return 0
 
+    
     def _poll_evolution(self):
-        """GA / MA: take everything that has arrived and show only the newest state.
+        """GA / MA: display one progress event at a time.
 
-        Every generation event already contains the full state of the search
-        (best grid and all numbers), so skipping the older ones loses nothing.
-        The newest event of each type is shown in the order in which they arrived.
-        solution_found and the final result are never skipped.
+        This gives Tkinter time to redraw the board and information
+        before displaying the next generation or local-search event.
+        The final result is handled only after earlier events are shown.
         """
-        newest = {}               # event type -> (arrival number, newest event of that type)
-        end_message = None
-        arrival = 0
-        while end_message is None:
-            try:
-                kind, payload = self.events.get_nowait()
-            except queue.Empty:
-                break
-            if kind == "progress":
-                arrival += 1
-                newest[payload.event_type] = (arrival, payload)
-            else:
-                end_message = (kind, payload)    # "done" or "error": always the last message
+        try:
+            kind, payload = self.events.get_nowait()
+        except queue.Empty:
+            return IDLE_POLL_MS
 
-        for _, event in sorted(newest.values(), key=lambda pair: pair[0]):
-            self._show_event(event)
-        if end_message is not None:
-            self._handle_end_message(*end_message)
-        return EVOLUTION_REFRESH_MS
+        if kind == "progress":
+            self._show_event(payload)
+            return EVOLUTION_REFRESH_MS
+
+        self._handle_end_message(kind, payload)
+        return 0
+
 
     def _handle_end_message(self, kind, payload):
         if kind == "done":
@@ -910,8 +903,11 @@ class KenKenApp:
         else:
             self.solved_view = False
             self._set_status("Failed")
-            status_text = "No solution found within the run limits"
-            if self.last_generation_grid is not None:     # GA / MA: keep the best attempt
+            if self.run_algorithm == "Backtracking":
+                status_text = "Search finished - no valid solution found"
+            else:
+                status_text = "No solution found within the generation limit"
+            if self.last_generation_grid is not None:
                 self.grid = self.last_generation_grid
                 self._set_caption("Best attempt found by the search. It is NOT a valid "
                                   "solution.")
