@@ -182,7 +182,35 @@ def print_puzzle_results(puzzle_id, puzzle, summaries):
     for name, summary in summaries.items():
         for run in summary["problems"]:
             print(f"  PROBLEM - {name} (seed {run['seed']}): {run['problem']}")
+MAIN_COLUMNS = [
+    "Puzzle", "Algorithm", "Runs", "Valid Solutions", "Success Rate (%)",
+    "Average Time (s)", "Average Nodes", "Average Backtracks",
+    "Average Generations", "Average Best Fitness", "Average Local Search Improvements",
+]
 
+
+def make_main_rows(puzzle_id, summaries):
+    """One CSV row per algorithm for the main comparison (same numbers as the printed table)."""
+    def rounded(value):
+        return "" if value is None else round(value, 4)
+
+    rows = []
+    for name, summary in summaries.items():
+        averages = summary["averages"]
+        rows.append({
+            "Puzzle": puzzle_id,
+            "Algorithm": name,
+            "Runs": summary["runs"],
+            "Valid Solutions": summary["valid"],
+            "Success Rate (%)": round(summary["success_rate"], 1),
+            "Average Time (s)": round(summary["average_time"], 4),
+            "Average Nodes": rounded(averages.get("nodes")),
+            "Average Backtracks": rounded(averages.get("backtracks")),
+            "Average Generations": rounded(averages.get("generations")),
+            "Average Best Fitness": rounded(averages.get("best_fitness")),
+            "Average Local Search Improvements": rounded(averages.get("local_search_improvements")),
+        })
+    return rows
 
 def print_settings():
     seeds = [BASE_SEED + number for number in range(BENCHMARK_RUNS)]
@@ -469,6 +497,8 @@ def build_experiments(puzzle):
                 ("Baseline", f"Population size {genetic.POPULATION_SIZE}", []),
                 ("Alternative", "Population size 50",
                  [(genetic, "POPULATION_SIZE", 50)]),
+                ("Alternative", "Population size 300",
+                 [(genetic, "POPULATION_SIZE", 300)]),
             ],
         },
         {
@@ -754,6 +784,7 @@ def main():
     print_settings()
 
     statistic_keys = {name: keys for name, _, _, keys in ALGORITHMS}
+    main_rows = []
     for puzzle_id, puzzle in puzzles:
         print()
         print(f"Puzzle {puzzle_id}:")
@@ -763,6 +794,12 @@ def main():
             for name, runs in all_runs.items()
         }
         print_puzzle_results(puzzle_id, puzzle, summaries)
+        main_rows += make_main_rows(puzzle_id, summaries)
+
+    RESULTS_DIR.mkdir(exist_ok=True)
+    write_csv(RESULTS_DIR / "benchmark_results.csv", MAIN_COLUMNS, main_rows)
+    print()
+    print(f"saved {RESULTS_DIR / 'benchmark_results.csv'}")
 
     run_generation_plots(puzzles)
     return 0

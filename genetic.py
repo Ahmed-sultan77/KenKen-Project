@@ -58,12 +58,14 @@ def calculate_fitness(puzzle, individual):
     return column_conflicts + unsatisfied_cages
 
 
-def tournament_selection(population, fitness_values, tournament_size=TOURNAMENT_SIZE):
+def tournament_selection(population, fitness_values, tournament_size=None):
     """Pick random individuals and return the best one of them (lowest fitness).
 
     The returned individual is the same object that is stored in the population,
     so the caller must copy it before changing it.
     """
+    if tournament_size is None:
+        tournament_size = TOURNAMENT_SIZE  # read when the function runs
     tournament_size = min(tournament_size, len(population))
     contestants = random.sample(range(len(population)), tournament_size)
     winner = min(contestants, key=lambda index: fitness_values[index])

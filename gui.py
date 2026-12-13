@@ -936,6 +936,6 @@ class KenKenApp:
 def run():
     """Open the KenKen Studio window."""
     root = tk.Tk()
-    root.state("zoomed")
+    """root.state("zoomed")"""
     KenKenApp(root)
     root.mainloop()
