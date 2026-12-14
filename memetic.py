@@ -5,18 +5,11 @@ from models import SolverProgress, SolverResult
 from validation import validate_puzzle, validate_solution
 
 
-# Memetic Algorithm = Genetic Algorithm (genetic.py) + Local Search
-
-# The population size, number of generations, elitism, selection, crossover,
-# mutation and fitness all come from genetic.py, so GA and MA use the same
-# settings and can be compared fairly. Only the two constants below are new.
-# They are initial values and will be tuned later using benchmark tests.
-
 LOCAL_SEARCH_RATE = 0.20       # fraction of the NEW CHILDREN that receive local search
 MAX_LOCAL_SEARCH_STEPS = 5     # maximum accepted swaps for one individual
 
 
-def hill_climbing(puzzle, individual, max_steps):
+def hill_climbing(puzzle, individual, max_steps, weights=None):
     """Best-improvement Hill Climbing on one individual (changed IN PLACE).
 
     Neighbors: every swap of two cells inside one row (a row stays a permutation).
@@ -33,7 +26,7 @@ def hill_climbing(puzzle, individual, max_steps):
     of ACCEPTED swaps.
     """
     size = puzzle.size
-    fitness_before = genetic.calculate_fitness(puzzle, individual)
+    fitness_before = genetic.calculate_fitness(puzzle, individual, weights)
     current_fitness = fitness_before
     steps = 0
 
@@ -47,7 +40,7 @@ def hill_climbing(puzzle, individual, max_steps):
                     # Build the neighbor by swapping, evaluate it, then swap back
                     cells = individual[row]
                     cells[first], cells[second] = cells[second], cells[first]
-                    neighbor_fitness = genetic.calculate_fitness(puzzle, individual)
+                    neighbor_fitness = genetic.calculate_fitness(puzzle, individual, weights)
                     cells[first], cells[second] = cells[second], cells[first]
 
                     if neighbor_fitness < best_neighbor_fitness:
@@ -66,7 +59,7 @@ def hill_climbing(puzzle, individual, max_steps):
     return steps, fitness_before, current_fitness
 
 
-def choose_local_search_targets(puzzle, population):
+def choose_local_search_targets(puzzle, population, weights=None):
     """Return the indexes of the individuals that will receive local search.
 
     genetic.create_next_generation() puts the elite individuals first and the
@@ -83,7 +76,7 @@ def choose_local_search_targets(puzzle, population):
 
     # sort() is stable: children with equal fitness keep their original order
     child_indexes.sort(
-        key=lambda index: genetic.calculate_fitness(puzzle, population[index])
+        key=lambda index: genetic.calculate_fitness(puzzle, population[index], weights)
     )
     return child_indexes[:target_count]
 
@@ -131,7 +124,13 @@ def solve_memetic(puzzle, on_progress=None):
 
     # ========== MEMETIC ALGORITHM LOGIC 
 
+    fixed = genetic.fixed_cells(puzzle)
+    weights = [1] * len(puzzle.cages)
     population = genetic.create_population(puzzle.size, genetic.POPULATION_SIZE)
+    for individual in population:
+        genetic.apply_fixed_cells(individual, fixed)
+    stall = 0                 # generations without improvement
+    restart_best = None       # best fitness since the last restart
 
     best_fitness = None       # best fitness found in ALL generations so far
     best_generation = None    # generation where that best fitness first appeared
@@ -155,6 +154,12 @@ def solve_memetic(puzzle, on_progress=None):
         statistics["best_fitness"] = best_fitness
         statistics["best_generation"] = best_generation
 
+        if restart_best is None or generation_best_fitness < restart_best:
+            restart_best = generation_best_fitness
+            stall = 0
+        else:
+            stall += 1
+
         send_progress(
             "generation",
             f"Generation {generation}: best fitness = {best_fitness}.",
@@ -175,14 +180,31 @@ def solve_memetic(puzzle, on_progress=None):
 
         # Same GA step as in genetic.py: elitism + selection + crossover + mutation.
         # The first genetic.ELITE_COUNT individuals are the elites, the rest are new children.
-        population = genetic.create_next_generation(population, fitness_values)
+        if stall >= genetic.STALL_LIMIT:
+            # Stuck in a local optimum: start again with new individuals
+            population = genetic.create_population(puzzle.size, genetic.POPULATION_SIZE)
+            for individual in population:
+                genetic.apply_fixed_cells(individual, fixed)
+            weights = [1] * len(puzzle.cages)
+            stall, restart_best = 0, None
+            continue
+
+        if generation % genetic.WEIGHT_EVERY == 0:
+            genetic.increase_weights(puzzle, generation_best, weights)
+        selection_fitness = [
+            genetic.calculate_fitness(puzzle, individual, weights)
+            for individual in population
+        ]
+        population = genetic.create_next_generation(population, selection_fitness)
+        for individual in population:
+            genetic.apply_fixed_cells(individual, fixed)
 
         # The only difference from GA: local search on the best new children.
         # The improved individual replaces the original one (Lamarckian approach).
-        for index in choose_local_search_targets(puzzle, population):
+        for index in choose_local_search_targets(puzzle, population, weights):
             individual = population[index]
             steps, fitness_before, fitness_after = hill_climbing(
-                puzzle, individual, MAX_LOCAL_SEARCH_STEPS
+                puzzle, individual, MAX_LOCAL_SEARCH_STEPS, weights
             )
 
             if steps > 0:  # only a real improvement is counted and reported

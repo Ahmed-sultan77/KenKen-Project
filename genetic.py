@@ -12,8 +12,10 @@ POPULATION_SIZE = 100    # number of individuals in every generation
 MAX_GENERATIONS = 500    # the algorithm stops after this many generations
 TOURNAMENT_SIZE = 3      # individuals compared in one tournament selection
 CROSSOVER_RATE = 0.8     # probability that two parents are combined
-MUTATION_RATE = 0.15     # probability that a child receives one swap mutation
+MUTATION_RATE = 0.5      # probability that a child receives one swap mutation
 ELITE_COUNT = 2          # best individuals copied unchanged to the next generation
+STALL_LIMIT = 50         # generations without improvement before a restart
+WEIGHT_EVERY = 3         # how often unsatisfied cages get a bigger penalty
 
 
 
@@ -32,7 +34,29 @@ def create_population(size, population_size):
     return [create_individual(size) for _ in range(population_size)]
 
 
-def calculate_fitness(puzzle, individual):
+def fixed_cells(puzzle):
+    """Single-cell cages: their value is already known."""
+    return {tuple(cage.cells[0]): cage.target
+            for cage in puzzle.cages if len(cage.cells) == 1}
+
+
+def apply_fixed_cells(individual, fixed):
+    """Move every known value into its cell by swapping inside the row."""
+    for (row, column), value in fixed.items():
+        other = individual[row].index(value)
+        individual[row][column], individual[row][other] = (
+            value, individual[row][column])
+
+
+def increase_weights(puzzle, individual, weights):
+    """Make the cages that are still wrong more expensive."""
+    for index, cage in enumerate(puzzle.cages):
+        values = [individual[row][column] for row, column in cage.cells]
+        if not cage_is_satisfied(cage.operation, cage.target, values):
+            weights[index] += 1
+
+
+def calculate_fitness(puzzle, individual, weights=None):
     """Penalty-based fitness: lower is better, 0 means a possible solution.
 
     fitness = column_conflicts + unsatisfied_cages
@@ -50,20 +74,16 @@ def calculate_fitness(puzzle, individual):
         column_conflicts += size - len(column_values)
 
     unsatisfied_cages = 0
-    for cage in puzzle.cages:
+    for index, cage in enumerate(puzzle.cages):
         values = [individual[row][column] for row, column in cage.cells]
         if not cage_is_satisfied(cage.operation, cage.target, values):
-            unsatisfied_cages += 1
+            unsatisfied_cages += 1 if weights is None else weights[index]
 
     return column_conflicts + unsatisfied_cages
 
 
 def tournament_selection(population, fitness_values, tournament_size=None):
-    """Pick random individuals and return the best one of them (lowest fitness).
-
-    The returned individual is the same object that is stored in the population,
-    so the caller must copy it before changing it.
-    """
+    """Pick random individuals and return the best one of them (lowest fitness)."""
     if tournament_size is None:
         tournament_size = TOURNAMENT_SIZE  # read when the function runs
     tournament_size = min(tournament_size, len(population))
@@ -175,7 +195,13 @@ def solve_genetic(puzzle, on_progress=None):
 
     # ========== Genetic ALGORITHM LOGIC 
 
+    fixed = fixed_cells(puzzle)
+    weights = [1] * len(puzzle.cages)
     population = create_population(puzzle.size, POPULATION_SIZE)
+    for individual in population:
+        apply_fixed_cells(individual, fixed)
+    stall = 0                 # generations without improvement
+    restart_best = None       # best fitness since the last restart
 
     best_fitness = None       # best fitness found in ALL generations so far
     best_generation = None    # generation where that best fitness first appeared
@@ -199,6 +225,12 @@ def solve_genetic(puzzle, on_progress=None):
         statistics["best_fitness"] = best_fitness
         statistics["best_generation"] = best_generation
 
+        if restart_best is None or generation_best_fitness < restart_best:
+            restart_best = generation_best_fitness
+            stall = 0
+        else:
+            stall += 1
+
         send_progress(
             "generation",
             f"Generation {generation}: best fitness = {best_fitness}.",
@@ -215,7 +247,21 @@ def solve_genetic(puzzle, on_progress=None):
             break
 
         if generation < MAX_GENERATIONS:
-            population = create_next_generation(population, fitness_values)
+            if stall >= STALL_LIMIT:
+                # Stuck in a local optimum: start again with new individuals
+                population = create_population(puzzle.size, POPULATION_SIZE)
+                weights = [1] * len(puzzle.cages)
+                stall, restart_best = 0, None
+            else:
+                if generation % WEIGHT_EVERY == 0:
+                    increase_weights(puzzle, generation_best, weights)
+                selection_fitness = [
+                    calculate_fitness(puzzle, individual, weights)
+                    for individual in population
+                ]
+                population = create_next_generation(population, selection_fitness)
+            for individual in population:
+                apply_fixed_cells(individual, fixed)
 
     solved = False
     final_grid = None

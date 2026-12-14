@@ -448,10 +448,8 @@ def make_mu_plus_lambda(puzzle):
 
     return create_next_generation
 
-
-def no_local_search_targets(puzzle, population):
+def no_local_search_targets(puzzle, population, weights=None):
     return []
-
 
 def build_experiments(puzzle):
     return [

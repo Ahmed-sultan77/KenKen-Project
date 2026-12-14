@@ -557,7 +557,7 @@ class TestElitismAndPermutations(MemeticTestCase):
             recorded_populations.append((new_population, elite_snapshot))
             return new_population
 
-        def hill_climbing_spy(puzzle_arg, individual, max_steps):
+        def hill_climbing_spy(puzzle_arg, individual, max_steps, *args):
             climbed_individuals.append(individual)
             return real_hill_climbing(puzzle_arg, individual, max_steps)
 
